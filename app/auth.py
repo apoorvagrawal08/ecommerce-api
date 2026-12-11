@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from . import models
 
+
 load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY")

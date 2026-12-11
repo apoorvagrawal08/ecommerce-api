@@ -1,3 +1,4 @@
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from .database import engine, Base, get_db
@@ -6,7 +7,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI()
+app = FastAPI(title = "E-commerce API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def home():
@@ -80,7 +87,9 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
     token = auth.create_access_token({"sub": user.email})
     return {"access_token": token, "token_type": "bearer"}
-
+@app.get("/me", response_model=schemas.UserResponse)
+def me(user: models.User = Depends(auth.get_current_user)):
+    return user
 
 
 @app.post("/cart", response_model=schemas.CartItemResponse)
@@ -163,3 +172,5 @@ def checkout(db: Session = Depends(get_db), user: models.User = Depends(auth.get
 @app.get("/orders", response_model=list[schemas.OrderResponse])
 def my_orders(db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
     return db.query(models.Order).filter(models.Order.user_id == user.id).all()
+
+
